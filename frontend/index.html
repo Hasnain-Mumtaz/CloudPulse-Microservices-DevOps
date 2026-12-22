@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CloudPulse — Microservices Dashboard</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", sans-serif;
+      }
+      body {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 30px;
+      }
+      h1 {
+        font-size: 28px;
+        color: #38bdf8;
+        margin-bottom: 5px;
+      }
+      .subtitle {
+        color: #94a3b8;
+        margin-bottom: 25px;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .card h2 {
+        font-size: 18px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .badge {
+        background: #10b981;
+        color: #052e16;
+        font-size: 11px;
+        font-weight: bold;
+        padding: 3px 8px;
+        border-radius: 20px;
+      }
+      .item {
+        background: #0f172a;
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        font-size: 13px;
+        border-left: 3px solid #38bdf8;
+      }
+      .order-box {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      select,
+      input,
+      button {
+        padding: 10px 14px;
+        border-radius: 8px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: #f8fafc;
+        font-size: 14px;
+      }
+      input {
+        flex: 1;
+        min-width: 200px;
+      }
+      button {
+        background: #38bdf8;
+        color: #0f172a;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0ea5e9;
+      }
+      .muted {
+        color: #64748b;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>☁️ CloudPulse Dashboard</h1>
+    <p class="subtitle">
+      Live 3-Tier Microservices Communication (User • Order • Notify)
+    </p>
+
+    <div class="order-box">
+      <select id="userSelect">
+        <option value="1">Hasnain (ID: 1)</option>
+        <option value="2">Zahid (ID: 2)</option>
+        <option value="3">Muhazib (ID: 3)</option>
+      </select>
+      <input
+        id="itemInput"
+        type="text"
+        placeholder="Enter item (e.g., AWS DevOps Course)"
+      />
+      <button onclick="placeOrder()">+ Create Order</button>
+      <button onclick="loadAll()" style="background: #334155; color: #f8fafc">
+        ↻ Refresh
+      </button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Users (:5001) <span class="badge">UP</span></h2>
+        <div id="usersList"><p class="muted">Loading...</p></div>
+      </div>
+      <div class="card">
+        <h2>Orders (:5002) <span class="badge">UP</span></h2>
+        <div id="ordersList"><p class="muted">Loading...</p></div>
+      </div>
+      <div class="card">
+        <h2>Notifications (:5003) <span class="badge">UP</span></h2>
+        <div id="notifyList"><p class="muted">Loading...</p></div>
+      </div>
+    </div>
+
+    <script>
+      const host = window.location.hostname || "localhost";
+
+      async function loadAll() {
+        try {
+          const uRes = await fetch(`http://${host}:5001/users`);
+          const uData = await uRes.json();
+          document.getElementById("usersList").innerHTML = uData.users
+            .map(
+              (u) =>
+                `<div class="item"><b>${u.name}</b> — ${u.role} (ID: ${u.id})</div>`,
+            )
+            .join("");
+
+          const oRes = await fetch(`http://${host}:5002/orders`);
+          const oData = await oRes.json();
+          document.getElementById("ordersList").innerHTML = oData.orders.length
+            ? oData.orders
+                .map(
+                  (o) =>
+                    `<div class="item"><b>#${o.id} ${o.item}</b><br><span class="muted">User: ${o.user} | ${o.status}</span></div>`,
+                )
+                .join("")
+            : `<p class="muted">No orders yet.</p>`;
+
+          const nRes = await fetch(`http://${host}:5003/notifications`);
+          const nData = await nRes.json();
+          document.getElementById("notifyList").innerHTML = nData.notifications
+            .length
+            ? nData.notifications
+                .map((n) => `<div class="item">🔔 ${n.message}</div>`)
+                .join("")
+            : `<p class="muted">No notifications yet.</p>`;
+        } catch (err) {
+          alert(
+            "CORS or API error: make sure CORS is enabled in Python services.",
+          );
+        }
+      }
+
+      async function placeOrder() {
+        const user_id = Number(document.getElementById("userSelect").value);
+        const item =
+          document.getElementById("itemInput").value || "Cloud Server Plan";
+        await fetch(`http://${host}:5002/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id, item }),
+        });
+        document.getElementById("itemInput").value = "";
+        loadAll();
+      }
+
+      loadAll();
+    </script>
+  </body>
+</html>

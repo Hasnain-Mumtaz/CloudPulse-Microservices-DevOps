@@ -1,0 +1,33 @@
+services:
+  user-service:
+    build: ./user-service
+    container_name: cloudpulse-user
+    ports:
+      - "5001:5001"
+    restart: unless-stopped
+
+  notify-service:
+    build: ./notify-service
+    container_name: cloudpulse-notify
+    ports:
+      - "5003:5003"
+    restart: unless-stopped
+
+  order-service:
+    build: ./order-service
+    container_name: cloudpulse-order
+    ports:
+      - "5002:5002"
+    depends_on:
+      - user-service
+      - notify-service
+    restart: unless-stopped
+
+  frontend:
+    image: nginx:alpine
+    container_name: cloudpulse-dashboard
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    restart: unless-stopped
