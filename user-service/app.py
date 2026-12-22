@@ -6,9 +6,11 @@ from flask_cors import CORS
 CORS(app)
 
 USERS = [
-    {"id": 1, "name": "Hasnain", "role": "DevOps Lead"},
-    {"id": 2, "name": "Zahid", "role": "Git Lead"},
+    {"id": 1, "name": "Hasnain", "role": "CI/CD & AWS Lead"},
+    {"id": 2, "name": "Zahid", "role": "Intro & Git Lead"},
     {"id": 3, "name": "Muhazib", "role": "Microservices Dev"},
+    {"id": 4, "name": "Imran", "role": "Docker Lead"},
+    {"id": 5, "name": "Sami", "role": "Monitoring & Alerts Lead"},
 ]
 
 

@@ -198,10 +198,11 @@
       <option value="1">Hasnain (ID: 1)</option>
       <option value="2">Zahid (ID: 2)</option>
       <option value="3">Muhazib (ID: 3)</option>
+      <option value="4">Imran (ID: 4)</option>
+      <option value="5">Sami (ID: 5)</option>
     </select>
     <input id="itemInput" type="text" placeholder="Enter order item (e.g., Kubernetes Cluster)" />
     <button class="btn-primary" onclick="placeOrder()">+ Create Order</button>
-    <button class="btn-load" onclick="simulateLoad()">🔥 Simulate Load (20x)</button>
     <input id="searchInput" type="text" placeholder="🔍 Filter orders..." oninput="renderOrders()" />
     <button class="btn-ghost" onclick="loadAll()">↻ Refresh</button>
   </div>
@@ -371,21 +372,6 @@
     async function deleteOrder(id) {
       await fetch(`http://${host}:5002/orders/${id}`, { method: "DELETE" });
       showToast(`🗑️ Order #${id} deleted`);
-      loadAll();
-    }
-
-    async function simulateLoad() {
-      showToast("🔥 Sending 20 concurrent requests...");
-      pulseFlow();
-      const jobs = Array.from({ length: 20 }, (_, i) =>
-        fetch(`http://${host}:5002/orders`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user_id: (i % 3) + 1, item: `LoadTest-Node-${i + 1}` })
-        })
-      );
-      await Promise.allSettled(jobs);
-      showToast("⚡ Stress test complete! Check CloudWatch CPU.");
       loadAll();
     }
 
